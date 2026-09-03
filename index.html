@@ -4,6 +4,54 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Control de Casita JP</title>
+  
+  <script>
+    // ========================================================
+    // CREDENCIALES CONFIGURADAS
+    // ========================================================
+    const API_KEY     = "4ae0798b-cd16-49fe-be0d-eb4d9ab6623a";
+    const DEVICE_ID_1 = "693a4a7b6ebb39d664caec4c";
+    const DEVICE_ID_2 = "608f1fb1d3827f1ea82d545c";
+    const DEVICE_ID_3 = "695f6f2574aad072974441f9";
+    const DEVICE_ID_4 = "REEMPLAZAR_POR_ID_APAGADOR_4"; // <-- REEMPLAZA ESTE ID
+    // ========================================================
+
+    async function cambiarEstado(deviceId, encendido, labelId) {
+      const label = document.getElementById(labelId);
+      label.innerText = "Enviando...";
+
+      const url = `https://api.sinric.pro/v2/devices/${deviceId}/action`;
+      
+      const payload = {
+        action: "setPowerState",
+        value: {
+          state: encendido ? "On" : "Off"
+        }
+      };
+
+      try {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: {
+            "x-api-key": API_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+          label.innerText = encendido ? "Encendido" : "Apagado";
+        } else {
+          label.innerText = "Error API";
+          console.error("Error Sinric:", await response.text());
+        }
+      } catch (error) {
+        label.innerText = "Error de red";
+        console.error("Error conexión:", error);
+      }
+    }
+  </script>
+
   <style>
     :root {
       --bg: #0f172a;
@@ -11,8 +59,6 @@
       --accent: #38bdf8;
       --text: #f8fafc;
       --text-muted: #94a3b8;
-      --success: #22c55e;
-      --danger: #ef4444;
     }
 
     body {
@@ -178,50 +224,5 @@
     Created by JPAR
   </footer>
 
-  <script>
-    // ========================================================
-    // REEMPLAZA SOLO ESTAS 5 CLAVES CON TUS DATOS DE SINRIC PRO
-    // ========================================================
-    const API_KEY     = "4ae0798b-cd16-49fe-be0d-eb4d9ab6623a";
-    const DEVICE_ID_1 = "693a4a7b6ebb39d664caec4c";
-    const DEVICE_ID_2 = "608f1fb1d3827f1ea82d545c";
-    const DEVICE_ID_3 = "695f6f2574aad072974441f9";
-    const DEVICE_ID_4 = "ID_DEL_APAGADOR_4";
-    // ========================================================
-
-    async function cambiarEstado(deviceId, encendido, labelId) {
-      document.getElementById(labelId).innerText = "Enviando...";
-
-      const url = `https://api.sinric.pro/v2/devices/${deviceId}/action`;
-      
-      const payload = {
-        action: "setPowerState",
-        value: {
-          state: encendido ? "On" : "Off"
-        }
-      };
-
-      try {
-        const response = await fetch(url, {
-          method: "POST",
-          headers: {
-            "x-api-key": API_KEY,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(payload)
-        });
-
-        if (response.ok) {
-          document.getElementById(labelId).innerText = encendido ? "Encendido" : "Apagado";
-        } else {
-          document.getElementById(labelId).innerText = "Error API";
-          console.error("Error al enviar comando:", await response.text());
-        }
-      } catch (error) {
-        document.getElementById(labelId).innerText = "Error de red";
-        console.error("Error de conexión:", error);
-      }
-    }
-  </script>
 </body>
 </html>
