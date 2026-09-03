@@ -37,15 +37,6 @@
       font-size: 1.8rem;
     }
 
-    .status-badge {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 9999px;
-      font-size: 0.85rem;
-      background-color: rgba(34, 197, 94, 0.2);
-      color: var(--success);
-    }
-
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -77,7 +68,6 @@
       font-size: 1.1rem;
     }
 
-    /* Toggle Switch */
     .switch {
       position: relative;
       display: inline-block;
@@ -132,52 +122,51 @@
 
   <header>
     <h1>Control de Casita JP</h1>
-    <span class="status-badge" id="conn-status">Conectado</span>
   </header>
 
   <main class="grid">
-    <!-- Relay 1 -->
+    <!-- Apagador 1 -->
     <div class="card">
       <div class="card-header">
-        <span class="card-title">Relay 1</span>
+        <span class="card-title">Apagador 1</span>
         <label class="switch">
-          <input type="checkbox" id="relay1" onchange="toggleRelay(1, this.checked)">
+          <input type="checkbox" id="sw1" onchange="cambiarEstado(DEVICE_ID_1, this.checked, 'st1')">
           <span class="slider"></span>
         </label>
       </div>
       <small style="color: var(--text-muted)">Estado: <span id="st1">Apagado</span></small>
     </div>
 
-    <!-- Relay 2 -->
+    <!-- Apagador 2 -->
     <div class="card">
       <div class="card-header">
-        <span class="card-title">Relay 2</span>
+        <span class="card-title">Apagador 2</span>
         <label class="switch">
-          <input type="checkbox" id="relay2" onchange="toggleRelay(2, this.checked)">
+          <input type="checkbox" id="sw2" onchange="cambiarEstado(DEVICE_ID_2, this.checked, 'st2')">
           <span class="slider"></span>
         </label>
       </div>
       <small style="color: var(--text-muted)">Estado: <span id="st2">Apagado</span></small>
     </div>
 
-    <!-- Relay 3 -->
+    <!-- Apagador 3 -->
     <div class="card">
       <div class="card-header">
-        <span class="card-title">Relay 3</span>
+        <span class="card-title">Apagador 3</span>
         <label class="switch">
-          <input type="checkbox" id="relay3" onchange="toggleRelay(3, this.checked)">
+          <input type="checkbox" id="sw3" onchange="cambiarEstado(DEVICE_ID_3, this.checked, 'st3')">
           <span class="slider"></span>
         </label>
       </div>
       <small style="color: var(--text-muted)">Estado: <span id="st3">Apagado</span></small>
     </div>
 
-    <!-- Relay 4 -->
+    <!-- Apagador 4 -->
     <div class="card">
       <div class="card-header">
-        <span class="card-title">Relay 4</span>
+        <span class="card-title">Apagador 4</span>
         <label class="switch">
-          <input type="checkbox" id="relay4" onchange="toggleRelay(4, this.checked)">
+          <input type="checkbox" id="sw4" onchange="cambiarEstado(DEVICE_ID_4, this.checked, 'st4')">
           <span class="slider"></span>
         </label>
       </div>
@@ -190,11 +179,48 @@
   </footer>
 
   <script>
-    function toggleRelay(id, state) {
-      document.getElementById(`st${id}`).innerText = state ? "Encendido" : "Apagado";
+    // ========================================================
+    // REEMPLAZA SOLO ESTAS 5 CLAVES CON TUS DATOS DE SINRIC PRO
+    // ========================================================
+    const API_KEY     = "4ae0798b-cd16-49fe-be0d-eb4d9ab6623a";
+    const DEVICE_ID_1 = "693a4a7b6ebb39d664caec4c";
+    const DEVICE_ID_2 = "608f1fb1d3827f1ea82d545c";
+    const DEVICE_ID_3 = "695f6f2574aad072974441f9";
+    const DEVICE_ID_4 = "ID_DEL_APAGADOR_4";
+    // ========================================================
+
+    async function cambiarEstado(deviceId, encendido, labelId) {
+      document.getElementById(labelId).innerText = "Enviando...";
+
+      const url = `https://api.sinric.pro/v2/devices/${deviceId}/action`;
       
-      // Aquí conectas la petición HTTP/WebSocket a tu backend o servidor IoT
-      console.log(`Enviar comando: Relay ${id} -> ${state ? "ON" : "OFF"}`);
+      const payload = {
+        action: "setPowerState",
+        value: {
+          state: encendido ? "On" : "Off"
+        }
+      };
+
+      try {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: {
+            "x-api-key": API_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+          document.getElementById(labelId).innerText = encendido ? "Encendido" : "Apagado";
+        } else {
+          document.getElementById(labelId).innerText = "Error API";
+          console.error("Error al enviar comando:", await response.text());
+        }
+      } catch (error) {
+        document.getElementById(labelId).innerText = "Error de red";
+        console.error("Error de conexión:", error);
+      }
     }
   </script>
 </body>
